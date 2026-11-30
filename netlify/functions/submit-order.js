@@ -24,24 +24,21 @@ const PRODUCTS = {
   Uplift_Tin:        { label: 'Uplift — 7pk Tin (3.5g)', unitPrice: 24.00, caseSize: 24 },
   Unwind_Tin:        { label: 'Unwind — 7pk Tin (3.5g)', unitPrice: 24.00, caseSize: 24 },
   Transcend_Tin:     { label: 'Transcend — 7pk Hash-Infused Tin (3.5g)', unitPrice: 30.00, caseSize: 24 },
-  Center_Tin14:      { label: 'Center — 14pk Hybrid Dogwalker Tin (4.9g)', unitPrice: 31.00, caseSize: 16 },
-  Uplift_Tin14:      { label: 'Uplift — 14pk Sativa Dogwalker Tin (4.9g)', unitPrice: 31.00, caseSize: 16 },
-  Unwind_Tin14:      { label: 'Unwind — 14pk Indica Dogwalker Tin (4.9g)', unitPrice: 31.00, caseSize: 16 },
   Center_Singles:    { label: 'Center — Single (1g)', unitPrice: 6.00, caseSize: 28 },
   Uplift_Singles:    { label: 'Uplift — Single (1g)', unitPrice: 6.00, caseSize: 28 },
   Unwind_Singles:    { label: 'Unwind — Single (1g)', unitPrice: 6.00, caseSize: 28 },
   Transcend_Singles: { label: 'Transcend — Hash-Infused Single (0.5g)', unitPrice: 6.00, caseSize: 24 },
-  NYKC_Vape:         { label: 'Live Rosin Vape — New York Kush Cake (Sativa-Leaning Hybrid · 0.5g All in One)', unitPrice: 32.00, caseSize: 16 },
-  Papaya_Vape:       { label: 'Live Rosin Vape — Papaya Bomb (Indica-Leaning Hybrid · 0.5g All in One)', unitPrice: 32.00, caseSize: 16 },
-  GC_Vape:           { label: 'Distillate Vape — Green Crack (Sativa Dominant · 0.5g All in One)', unitPrice: 16.00, caseSize: 16 },
-  WW_Vape:           { label: 'Distillate Vape — White Widow (Sativa Dominant Hybrid · 0.5g All in One)', unitPrice: 16.00, caseSize: 16 },
-  Center_Jar:        { label: 'Center — Eighth Jar (3.5g)', unitPrice: 25.00, caseSize: 16 },
-  Uplift_Jar:        { label: 'Uplift — Eighth Jar (3.5g)', unitPrice: 25.00, caseSize: 16 },
-  Unwind_Jar:        { label: 'Unwind — Eighth Jar (3.5g)', unitPrice: 25.00, caseSize: 16 },
+  NYKC_Vape:         { label: 'Live Rosin Vape — New York Kush Cake (Sativa-Leaning Hybrid · 0.5g All in One)', unitPrice: 29.00, caseSize: 16 },
+  Papaya_Vape:       { label: 'Live Rosin Vape — Papaya Bomb (Indica-Leaning Hybrid · 0.5g All in One)', unitPrice: 29.00, caseSize: 16 },
+  GC_Vape:           { label: 'Distillate Vape — Green Crack (Sativa Dominant · 0.5g All in One)', unitPrice: 15.00, caseSize: 16 },
+  WW_Vape:           { label: 'Distillate Vape — White Widow (Sativa Dominant Hybrid · 0.5g All in One)', unitPrice: 15.00, caseSize: 16 },
+  Center_Jar:        { label: 'Center — Eighth Jar (3.5g)', unitPrice: 22.50, caseSize: 16 },
+  Uplift_Jar:        { label: 'Uplift — Eighth Jar (3.5g)', unitPrice: 22.50, caseSize: 16 },
+  Unwind_Jar:        { label: 'Unwind — Eighth Jar (3.5g)', unitPrice: 22.50, caseSize: 16 },
 };
 
-const GREEN_WEDNESDAY_RATE = 0.20; // 20% off every order, all November 2026
-const COD_DISCOUNT_RATE = 0.25;   // 25% off all COD orders during the promo
+const FIRST_ORDER_RATE = 0.05;    // 5% off all initial orders
+const COD_DISCOUNT_RATE = 0.10;   // 10% off all COD orders, always
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -85,7 +82,7 @@ exports.handler = async (event) => {
     const product = PRODUCTS[key];
     const units = caseQty * product.caseSize;
     const listPrice = product.unitPrice;
-    const unitPrice = Number((listPrice * (1 - GREEN_WEDNESDAY_RATE)).toFixed(2));
+    const unitPrice = Number((listPrice * (1 - FIRST_ORDER_RATE)).toFixed(2));
     const lineTotal = Number((units * unitPrice).toFixed(2));
     const listLineTotal = Number((units * listPrice).toFixed(2));
     subtotal += lineTotal;
@@ -169,7 +166,7 @@ exports.handler = async (event) => {
 
   return jsonResponse(200, {
     success: true,
-    message: `Order received — ${order.totalUnits} units, ${formatUSD(order.subtotal)} after Green Wednesday 20%, or ${formatUSD(order.codTotal)} with the 25% COD discount. We will confirm shortly.`,
+    message: `Order received — ${order.totalUnits} units, ${formatUSD(order.subtotal)} after the 5% first order discount, or ${formatUSD(order.codTotal)} with the 10% COD discount. We will confirm shortly.`,
     recordId: airtableRecordId,
     // Invoice is NOT included in the response — it goes only to the internal
     // notification email. Clients never receive a downloadable invoice.
@@ -308,9 +305,9 @@ async function sendEmailNotification(order) {
         `Order: ${order.summaryLine}`,
         `Total units: ${order.totalUnits}`,
         `Menu subtotal: ${formatUSD(order.listSubtotal)}`,
-        `Green Wednesday 20% off: −${formatUSD(order.listSubtotal - order.subtotal)}`,
+        `First order 5% off: −${formatUSD(order.listSubtotal - order.subtotal)}`,
         `November total: ${formatUSD(order.subtotal)}`,
-        `COD total (25% discount applied): ${formatUSD(order.codTotal)}`,
+        `COD total (10% discount applied): ${formatUSD(order.codTotal)}`,
         '',
         order.notes ? `Notes: ${order.notes}` : null,
         `Submitted: ${order.submittedAt}`,
@@ -402,9 +399,9 @@ function buildInvoiceDoc(order, lines, invoiceNumber) {
 
 <table class="totals" style="width: 100%;">
   <tr><td colspan="2">Menu subtotal: ${formatUSD(order.listSubtotal)}</td></tr>
-  <tr><td colspan="2">Green Wednesday 20% off: −${formatUSD(order.listSubtotal - order.subtotal)}</td></tr>
+  <tr><td colspan="2">First order 5% off: −${formatUSD(order.listSubtotal - order.subtotal)}</td></tr>
   <tr><td colspan="2">November total (Net 30): ${formatUSD(order.subtotal)}</td></tr>
-  <tr><td colspan="2">COD discount (25%): −${formatUSD(order.listSubtotal - order.codTotal)}</td></tr>
+  <tr><td colspan="2">COD discount (10%): −${formatUSD(order.listSubtotal - order.codTotal)}</td></tr>
   <tr class="grand"><td colspan="2">Total due on delivery (COD): ${formatUSD(order.codTotal)}</td></tr>
   <tr><td colspan="2" style="font-weight: 700; color: #2E5A47;">You save ${formatUSD(order.listSubtotal - order.codTotal)} against the menu with COD.</td></tr>
 </table>
