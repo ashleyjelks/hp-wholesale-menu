@@ -27,7 +27,7 @@ const PRODUCTS = {
   Center_Singles:    { label: 'Center — Single (1g)', unitPrice: 6.00, caseSize: 28 },
   Uplift_Singles:    { label: 'Uplift — Single (1g)', unitPrice: 6.00, caseSize: 28 },
   Unwind_Singles:    { label: 'Unwind — Single (1g)', unitPrice: 6.00, caseSize: 28 },
-  Transcend_Singles: { label: 'Transcend — Hash-Infused Single (0.5g)', unitPrice: 6.00, caseSize: 24 },
+  Transcend_Singles: { label: 'Transcend — Hash-Infused Single (1g)', unitPrice: 6.00, caseSize: 28 },
   NYKC_Vape:         { label: 'Live Rosin Vape — New York Kush Cake (Sativa-Leaning Hybrid · 0.5g All in One)', unitPrice: 29.00, caseSize: 16 },
   Papaya_Vape:       { label: 'Live Rosin Vape — Papaya Bomb (Indica-Leaning Hybrid · 0.5g All in One)', unitPrice: 29.00, caseSize: 16 },
   GC_Vape:           { label: 'Distillate Vape — Green Crack (Sativa Dominant · 0.5g All in One)', unitPrice: 15.00, caseSize: 16 },
